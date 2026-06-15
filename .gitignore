@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Secrets (if user adds a .env later)
+.env
+.env.*
+
+# Build artifacts
+*.log
+logs/
+
+# Docker volumes (data persists in named volume, not in source tree)
+# (nothing to exclude here since we use named volumes, but keep this in case
+# someone later bind-mounts data into the project directory)
+data/
+postgres-data/

@@ -1,0 +1,44 @@
+# ChirpStack v3 (RAK-aligned) all-in-one.
+# Note: `version:` key is obsolete in Docker Compose v2 — removed.
+# Run from the project root:
+#   docker compose up -d --build
+#   docker compose logs -f chirpstack
+#
+# Web UI:  http://localhost:8080   (admin / admin)
+# Gateway: point your LoRa gateway's packet forwarder to host:1700 (UDP)
+#
+# This image mirrors the RAKWireless/ChirpStack_on_Ubuntu repo layout
+# — see ./chirpstack-network-server_conf/ for the regional templates.
+
+services:
+  chirpstack:
+    build: .
+    image: chirpstack-v3-rak:latest
+    container_name: chirpstack-v3
+    restart: unless-stopped
+    # FORCE_REINIT_POSTGRES=true wipes the PG data dir + cluster config
+    # on startup. Use only when migrating to a different auth method.
+    #   FORCE_REINIT_POSTGRES=true docker compose up -d
+    environment:
+      - FORCE_REINIT_POSTGRES=${FORCE_REINIT_POSTGRES:-false}
+    ports:
+      - "8080:8080"        # ChirpStack Application Server UI
+      - "1700:1700/udp"    # Gateway Bridge (Semtech UDP)
+      - "1883:1883"        # Mosquitto MQTT
+    volumes:
+      # Persist postgres data across container restarts.
+      - chirpstack-postgres:/var/lib/postgresql/14/main
+      # Optional: override configs from host (RAK-style file paths).
+      # - ./chirpstack-network-server_conf:/etc/chirpstack-network-server:ro
+      # - ./chirpstack-application-server.toml:/etc/chirpstack-application-server/chirpstack-application-server.toml:ro
+      # - ./chirpstack-gateway-bridge.toml:/etc/chirpstack-gateway-bridge/chirpstack-gateway-bridge.toml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  chirpstack-postgres:
+    name: chirpstack-v3-postgres

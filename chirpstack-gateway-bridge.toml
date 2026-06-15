@@ -1,0 +1,19 @@
+# ChirpStack Gateway Bridge configuration.
+# RAK install.sh does not customize the gateway-bridge; we set the
+# AS923 MQTT topic prefix to match the active network-server config
+# (chirpstack-network-server.as_923.toml).
+
+[integration]
+marshaler="protobuf"
+
+  [integration.mqtt]
+  event_topic_template="as923/gateway/{{ .GatewayID }}/event/{{ .EventType }}"
+  state_topic_template="as923/gateway/{{ .GatewayID }}/state/{{ .StateType }}"
+  command_topic_template="as923/gateway/{{ .GatewayID }}/command/#"
+  server="tcp://localhost:1883"
+
+[backend]
+type="semtech_udp"
+
+  [backend.semtech_udp]
+  udp_bind="0.0.0.0:1700"
