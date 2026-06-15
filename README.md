@@ -4,28 +4,39 @@ A single-container Docker image that replicates the
 [RAKWireless/ChirpStack_on_Ubuntu](https://github.com/RAKWireless/ChirpStack_on_Ubuntu)
 `install.sh` setup. **File layout and config files mirror the RAK repo 1:1** so anyone familiar with the RAK guide will recognize the structure.
 
-## Quick install (Linux)
+## Quick install
+
+### Linux / macOS / WSL2
 
 ```bash
-# 1. Get the project (git or download zip)
-git clone https://github.com/<your-fork>/chirpstack-v3-docker.git
-cd chirpstack-v3-docker
-
-# 2. Run the installer
+git clone https://github.com/bibondz/chirpstack-v3-esential.git
+cd chirpstack-v3-esential
 sudo ./install.sh
 ```
 
-That's it. The installer will:
-- Detect your OS (Ubuntu, Debian, RHEL family)
-- Install Docker + Compose plugin if missing
-- Copy files to `/opt/chirpstack`
-- Open firewall ports (8080/tcp, 1700/udp, 1883/tcp)
-- Build the image and start the stack
-- Print login info
+### Windows + Docker Desktop
 
-Then open `http://<server-ip>:8080` and login with `admin` / `admin`.
+Open PowerShell **as Administrator**:
 
-To uninstall: `sudo ./uninstall.sh`
+```powershell
+git clone https://github.com/bibondz/chirpstack-v3-esential.git
+cd chirpstack-v3-esential
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+Or right-click `install.ps1` → Run with PowerShell (as Admin).
+
+The installer handles:
+- OS detection (Ubuntu / Debian / RHEL family / macOS / WSL2 / Windows)
+- Docker + Compose plugin install (if missing)
+- Files copy to `/opt/chirpstack` (Linux) or `C:\chirpstack` (Windows)
+- Firewall ports open (ufw / firewalld / Windows Firewall)
+- Image build + stack start
+- Login info printout
+
+To uninstall:
+- Linux: `sudo ./uninstall.sh`
+- Windows: `powershell -ExecutionPolicy Bypass -File uninstall.ps1`
 
 ## Why this image exists
 
@@ -40,6 +51,10 @@ including Ubuntu 24.04.
 
 ```
 chirpstack-v3-docker/
+├── install.sh                              # one-command installer (Linux/macOS/WSL2)
+├── install.ps1                             # one-command installer (Windows + Docker Desktop)
+├── uninstall.sh                            # clean removal (Linux/macOS/WSL2)
+├── uninstall.ps1                           # clean removal (Windows)
 ├── Dockerfile
 ├── docker-compose.yml
 ├── entrypoint.sh                           # init postgres + run RAK init SQL
